@@ -1,0 +1,9 @@
+import type { Metadata } from 'next';
+import Lab from '@/components/lab/Lab';
+import './lab.css';
+
+export const metadata: Metadata = { title: 'Estudos da logo', robots: { index: false, follow: false } };
+
+export default function Page() {
+  return <Lab />;
+}

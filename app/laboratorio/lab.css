@@ -1,0 +1,44 @@
+/* Página temporária: estudos 3D da logo */
+body:has(.lab) :is(.site-header, .site-footer, .wa, .cookie, .cursor) { display: none; }
+.lab { --ink: #f3efe6; position: relative; height: 100vh; height: 100svh; overflow: hidden; color: var(--ink); background: #050508; }
+.lab--light { --ink: #0b0b10; }
+.lab__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.lab__canvas, .lab__canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lab__canvas canvas { touch-action: none; cursor: grab; }
+.lab__canvas canvas:active { cursor: grabbing; }
+.lab__error { position: absolute; inset: 40% 0 auto; text-align: center; }
+.lab__top { position: absolute; inset: 0 0 auto; padding: 20px var(--gutter); display: flex; justify-content: space-between; align-items: center; pointer-events: none; font-size: 15px; font-weight: 600; }
+.lab__top > * { pointer-events: auto; }
+.lab__top button { padding: 11px 20px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); background: none; color: inherit; cursor: pointer; font-weight: 600; }
+.lab__top button:hover, .lab__top button[aria-pressed="true"] { background: var(--ink); color: #fff; mix-blend-mode: normal; }
+.lab:not(.lab--light) .lab__top button:hover, .lab:not(.lab--light) .lab__top button[aria-pressed="true"] { color: #0b0b10; }
+.lab__logos { display: flex; gap: 8px; }
+.lab__foot { position: absolute; inset: auto 0 0; padding: 0 var(--gutter) 24px; pointer-events: none; }
+.lab__info h2 { font-size: clamp(26px, 2.7vw, 42px); margin-bottom: 8px; }
+.lab__info p { max-width: 440px; margin: 0; line-height: 1.45; }
+.lab__info .lab__tap { margin-top: 6px; font-size: 14px; opacity: .72; }
+.lab__nav { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; margin-top: 24px; pointer-events: auto; }
+.lab__nav button { padding: 13px 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); background: none; color: inherit; text-align: left; font-size: 14px; font-weight: 500; cursor: pointer; opacity: .72; white-space: nowrap; }
+.lab__nav button b { font-weight: 500; opacity: .7; margin-right: 4px; }
+.lab__nav button:hover, .lab__nav button[aria-current] { opacity: 1; }
+.lab__nav button[aria-current] { border-top-color: var(--ink); box-shadow: inset 0 1px var(--ink); }
+.lab__hero { position: absolute; left: var(--gutter); top: 47%; transform: translateY(-58%); max-width: 44vw; pointer-events: none; }
+.lab__title { font-family: var(--display); font-size: clamp(32px, 4.7vw, 88px); line-height: 1.02; letter-spacing: -.055em; margin-bottom: 24px; }
+.lab__title em { font-style: normal; color: #5f7aff; }
+.lab--light .lab__title em { color: #1f3df0; }
+.lab--violet .lab__title em { color: #ffd23f; }
+.lab__hero p:last-child { max-width: 440px; }
+@media (max-width: 960px) {
+  .lab__top { flex-wrap: wrap; gap: 12px; padding-top: 14px; font-size: 14px; }
+  .lab__logos { order: 3; width: 100%; }
+  .lab__logos button { flex: 1; }
+  .lab__foot { padding-bottom: 14px; }
+  .lab__nav { display: flex; gap: 8px; overflow-x: auto; margin: 16px calc(var(--gutter) * -1) 0; padding-inline: var(--gutter); scrollbar-width: none; }
+  .lab__nav button { flex: none; padding: 11px 16px; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 999px; opacity: 1; }
+  .lab__nav button[aria-current] { background: var(--ink); color: #0b0b10; box-shadow: none; }
+  .lab--light .lab__nav button[aria-current] { color: #fff; }
+  .lab__hero { top: auto; bottom: 190px; transform: none; max-width: none; right: var(--gutter); }
+  .lab__hero p:last-child { display: none; }
+  .lab__title { margin: 0; }
+  .lab--site .lab__info p { display: none; }
+}
