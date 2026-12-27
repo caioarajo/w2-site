@@ -15,25 +15,24 @@ export default function Stage({ children }: { children: ReactNode }) {
     const el = root.current!;
     const box = holder.current!;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!('WebGL2RenderingContext' in window)) return;
+    if (!('WebGL2RenderingContext' in window)) { el.classList.add('no-3d'); return; }
 
     let dispose: (() => void) | undefined;
     let cancelled = false;
     const canvas = document.createElement('canvas');
-    el.classList.add('will-3d');
     import('./scene')
       .then(({ createScene }) => {
         if (cancelled) return;
         box.appendChild(canvas);
-        dispose = createScene(canvas, el, () => el.classList.add('has-3d'));
+        dispose = createScene(canvas, el);
       })
-      .catch(() => { canvas.remove(); el.classList.remove('will-3d', 'has-3d'); });
+      .catch(() => { canvas.remove(); el.classList.add('no-3d'); });
 
     return () => {
       cancelled = true;
       dispose?.();
       canvas.remove();
-      el.classList.remove('will-3d', 'has-3d');
+      el.classList.remove('no-3d');
     };
   }, []);
 

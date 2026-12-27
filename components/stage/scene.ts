@@ -59,7 +59,7 @@ function studio(renderer: THREE.WebGLRenderer) {
   return target;
 }
 
-export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onReady: () => void): () => void {
+export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () => void {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -262,7 +262,7 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
     burst = 1;
     spin.vx += dx >= 0 ? 7 : -7;
   };
-  let raf = 0, last = 0, time = 0, intro = 0, stage = targetStage(), onScreen = true, slow = 0, ready = false;
+  let raf = 0, last = 0, time = 0, intro = 0, stage = targetStage(), onScreen = true, slow = 0;
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
@@ -323,7 +323,6 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
     U.uMouse.value.set(mouse.x * W * unit / 2, -mouse.y * viewH / 2, 0);
 
     renderer.render(scene, camera);
-    if (!ready) { ready = true; onReady(); }
   };
 
   const toggle = () => {
