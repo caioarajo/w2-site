@@ -40,7 +40,7 @@ _arquivo/               versões anteriores (protótipo HTML e tema WordPress)
 | Framework | Next.js 16.3.8 (App Router, Turbopack, Server Components) |
 | UI | React 19 + TypeScript |
 | Estilo | CSS puro com variáveis (sem Tailwind, como a referência) |
-| Fontes | `next/font` (Unbounded + Manrope), auto-hospedadas e sem layout shift |
+| Fontes | `next/font/local` (Unbounded + Manrope, em `app/fonts`), auto-hospedadas e sem layout shift |
 | Animações | Nativas: IntersectionObserver, `requestAnimationFrame` e CSS. |
 | 3D | Three.js, baixado só no navegador e só na home. Sem WebGL ou com "reduzir movimento", mostra a marca em SVG. |
 | Capas dos cases | Renderizadas em 3D por `scripts/case-art.html` e salvas em `public/cases/` (`slug.webp` e `slug-capa.webp`). |

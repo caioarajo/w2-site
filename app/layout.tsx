@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Manrope, Unbounded } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { site } from '@/lib/content';
 import Header from '@/components/Header';
@@ -9,8 +9,23 @@ import CookieConsent from '@/components/CookieConsent';
 import Cursor from '@/components/Cursor';
 import { isHomolog, isIndexable, isProduction } from '@/lib/env';
 
-const display = Unbounded({ subsets: ['latin'], weight: ['400', '600', '800'], variable: '--font-display', display: 'swap' });
-const body = Manrope({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-body', display: 'swap' });
+// Fontes dentro do projeto (app/fonts): o build não depende do Google Fonts.
+const display = localFont({
+  src: [
+    { path: './fonts/unbounded-latin-400-normal.woff2', weight: '400' },
+    { path: './fonts/unbounded-latin-600-normal.woff2', weight: '600' },
+    { path: './fonts/unbounded-latin-800-normal.woff2', weight: '800' },
+  ],
+  variable: '--font-display', display: 'swap',
+});
+const body = localFont({
+  src: [
+    { path: './fonts/manrope-latin-400-normal.woff2', weight: '400' },
+    { path: './fonts/manrope-latin-500-normal.woff2', weight: '500' },
+    { path: './fonts/manrope-latin-700-normal.woff2', weight: '700' },
+  ],
+  variable: '--font-body', display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
