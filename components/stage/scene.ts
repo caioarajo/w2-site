@@ -1,12 +1,10 @@
 import * as THREE from 'three';
-import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
-import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { logo300 } from '@/lib/logo-paths';
-import { fieldCloud, hubClouds, logoCloud } from './shapes';
+import { PALETTE, createPixelLogo } from './pixels';
+import { fieldCloud, hubClouds } from './shapes';
 
 /**
  * Palco 3D da home. Uma única linha do tempo, guiada pela rolagem:
- *   0      logo W2 sólida (abertura)
+ *   0      logo WDOIS em pixels (abertura)
  *   1      campo de partículas (manifesto)
  *   2 a 7  um símbolo para cada hub de serviço
  */
@@ -17,27 +15,6 @@ const CREAM = '#f3efe6', COBALT = '#3b5bff', ORANGE = '#ff7a3d';
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-
-const NOISE = /* glsl */ `
-float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-float vnoise(vec3 p){
-  vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
-             mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z);
-}`;
-
-function glyph(d: string) {
-  const { paths } = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
-  const parts = paths.flatMap((p) => p.toShapes()).map((s) => new THREE.ExtrudeGeometry(s, {
-    depth: 9, curveSegments: 24, bevelEnabled: true, bevelThickness: 3.4, bevelSize: 3.6, bevelOffset: -3, bevelSegments: 9,
-  }));
-  const k = 2 / logo300.width;
-  const geo = mergeGeometries(parts)
-    .translate(-logo300.width / 2, -logo300.height / 2, -4.5)
-    .rotateX(Math.PI) // o SVG tem o eixo Y para baixo
-    .scale(k, k, k);
-  return toCreasedNormals(geo, 0.6);
-}
 
 /** Estúdio fotográfico: softboxes em sala escura, para reflexos longos e limpos. */
 function studio(renderer: THREE.WebGLRenderer) {
@@ -71,43 +48,16 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 40);
   camera.position.z = CAM_Z;
 
-  /* ---- Logo sólida ---- */
-  const dissolve = { value: 1 };
-  const dissolving = (m: THREE.MeshPhysicalMaterial) => {
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.uDissolve = dissolve;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vObj; uniform float uDissolve;\n${NOISE}`)
-        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-          float dn = vnoise(vObj * 9.) * .65 + vnoise(vObj * 34.) * .35;
-          float cut = uDissolve * 1.1 - .05;
-          if (dn < cut) discard;`)
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-          totalEmissiveRadiance += vec3(1., .3, .08) * 2.2 * (1. - smoothstep(cut, cut + .06, dn)) * step(.001, uDissolve);`);
-    };
-    return m;
-  };
-  const wGeo = glyph(logo300.w), twoGeo = glyph(logo300.two);
-  const wMat = dissolving(new THREE.MeshPhysicalMaterial({ color: CREAM, roughness: 0.22, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.35 }));
-  const twoMat = dissolving(new THREE.MeshPhysicalMaterial({ color: '#3355ff', roughness: 0.2, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 2.4 }));
-  const logo = new THREE.Group();
-  logo.add(new THREE.Mesh(wGeo, wMat), new THREE.Mesh(twoGeo, twoMat));
-
-  // Órbita: o anel da marca e o ponto tangerina do "valor."
-  const ringMat = new THREE.MeshStandardMaterial({ color: '#d9d5cc', metalness: 1, roughness: 0.25, transparent: true });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.0065, 12, 240), ringMat);
-  const dotMat = new THREE.MeshPhysicalMaterial({ color: ORANGE, roughness: 0.25, clearcoat: 1, emissive: ORANGE, emissiveIntensity: 0.25 });
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.062, 32, 24), dotMat);
-  const orbit = new THREE.Group();
-  orbit.add(ring, dot);
-  orbit.rotation.set(-1.22, 0.32, 0);
+  /* ---- Logo em pixels ---- */
+  const logo = createPixelLogo(CREAM);
+  const sun = new THREE.DirectionalLight('#ffffff', 1.6);
+  sun.position.set(-1.5, 2, 4);
+  scene.add(sun);
 
   /* ---- Partículas ---- */
   const small = window.innerWidth < 700;
   const COUNT = small ? 9000 : 20000;
-  const clouds = [logoCloud(wGeo, twoGeo, COUNT), fieldCloud(COUNT), ...hubClouds.map((f) => f(COUNT))];
+  const clouds = [logo.cloud(COUNT), fieldCloud(COUNT), ...hubClouds.map((f) => f(COUNT))];
   const pGeo = new THREE.BufferGeometry();
   clouds.forEach((c, i) => pGeo.setAttribute(`t${i}`, new THREE.BufferAttribute(c, 4)));
   pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
@@ -116,16 +66,17 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
   const U = {
     uStage: { value: 0 }, uTime: { value: 0 }, uAlpha: { value: 0 }, uSize: { value: 1 }, uMouse: { value: new THREE.Vector3(9, 9, 0) }, uPush: { value: 0 }, uBurst: { value: 0 },
     uC0: { value: new THREE.Color(CREAM) }, uC1: { value: new THREE.Color(COBALT) }, uC2: { value: new THREE.Color(ORANGE) },
+    uPal: { value: PALETTE.map((c) => new THREE.Color(c)) },
   };
   const pMat = new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false,
     vertexShader: /* glsl */ `
       attribute vec4 ${clouds.map((_, i) => `t${i}`).join(', ')};
       attribute float seed;
-      uniform float uStage, uTime, uSize, uPush, uBurst; uniform vec3 uMouse, uC0, uC1, uC2;
+      uniform float uStage, uTime, uSize, uPush, uBurst; uniform vec3 uMouse, uC0, uC1, uC2, uPal[${PALETTE.length}];
       varying vec3 vColor; varying float vFade;
       vec4 pickT(float i){ ${pick} return t${clouds.length - 1}; }
-      vec3 tone(float c){ return c < .5 ? uC0 : c < 1.5 ? uC1 : uC2; }
+      vec3 tone(float c){ return c < .5 ? uC0 : c < 1.5 ? uC1 : c < 2.5 ? uC2 : uPal[int(c - 2.5)]; }
       vec3 wave(vec3 p, float on){
         float y = sin(p.x * 3.1 + uTime * .5) * .09 + sin(p.z * 4.2 - uTime * .4 + p.x * 1.7) * .08;
         return p + vec3(0., (y - .42) * on, 0.);
@@ -166,7 +117,7 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
   points.frustumCulled = false;
 
   const actor = new THREE.Group();
-  actor.add(logo, orbit, points);
+  actor.add(logo.group, points);
   scene.add(actor);
 
   /* ---- Medidas da página ---- */
@@ -191,6 +142,7 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
       x: (r.left + r.width / 2 - W / 2) * unit,
       y: -(r.top - c.top + r.height / 2 - H / 2) * unit,
       s: (Math.min(r.width, r.height) / 2) * unit,
+      half: (r.width / 2) * unit,
     };
   };
 
@@ -199,7 +151,7 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
 
   const targetStage = () => {
     const vh = window.innerHeight, r = hubsEl.getBoundingClientRect();
-    const [from, to] = stacked() ? [0, 0.5] : [0.12, 0.95];
+    const [from, to] = stacked() ? [0, 0.42] : [0.12, 0.95];
     if (r.top > 0) {
       const enter = smooth(vh * 0.75, vh * 0.05, r.top);
       return enter > 0 ? 1 + enter : smooth(vh * from, vh * to, window.scrollY);
@@ -255,14 +207,31 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
     pushTo = 0;
     const still = Math.hypot(touch.x - touch.x0, touch.y - touch.y0) < 12 && performance.now() - touch.t0 < 450;
     if (!still || !touch.tappable) return;
+    tap(touch.x, touch.y);
+  };
+  const tap = (px: number, py: number) => {
     const c = canvas.getBoundingClientRect();
-    const dx = (touch.x - c.left - W / 2) * unit - actor.position.x;
-    const dy = -(touch.y - c.top - H / 2) * unit - actor.position.y;
+    const dx = (px - c.left - W / 2) * unit - actor.position.x;
+    const dy = -(py - c.top - H / 2) * unit - actor.position.y;
     if (Math.hypot(dx, dy) > actor.scale.x * 1.35) return;
+    if (stage < 0.3) { toLogo(); logo.burst(local.x, local.y); return; }
     burst = 1;
     spin.vx += dx >= 0 ? 7 : -7;
   };
-  let raf = 0, last = 0, time = 0, intro = 0, stage = targetStage(), onScreen = true, slow = 0;
+  const onClick = (e: MouseEvent) => {
+    if (!onScreen || performance.now() - touch.t0 < 900 || (e.target as Element).closest('a, button, input, textarea, label, header')) return;
+    aim(e.clientX, e.clientY); mouse.x = mouse.tx; mouse.y = mouse.ty;
+    tap(e.clientX, e.clientY);
+  };
+  // ponteiro no plano da logo, já no espaço girado
+  const local = new THREE.Vector3(9, 9, 0), ray = new THREE.Raycaster(), inv = new THREE.Matrix4();
+  const front = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), ndc = new THREE.Vector2();
+  const toLogo = () => {
+    actor.updateMatrixWorld();
+    ray.setFromCamera(ndc.set(mouse.x, -mouse.y), camera);
+    ray.ray.applyMatrix4(inv.copy(actor.matrixWorld).invert()).intersectPlane(front, local);
+  };
+  let raf = 0, last = 0, time = 0, stage = targetStage(), onScreen = true, slow = 0;
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
@@ -273,7 +242,6 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
     slow = raw > 0.03 && raw < 0.3 ? slow + 1 : Math.max(0, slow - 1);
     if (slow > 40 && dpr > 0.8) { dpr = Math.max(0.8, dpr * 0.75); slow = 0; resize(); }
 
-    intro = Math.min(1, intro + dt / 2.2);
     stage += (targetStage() - stage) * (1 - Math.exp(-dt * 7));
     mouse.x += (mouse.tx - mouse.x) * (1 - Math.exp(-dt * 4));
     mouse.y += (mouse.ty - mouse.y) * (1 - Math.exp(-dt * 4));
@@ -287,35 +255,26 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
 
     const a = place(heroSlot), b = place(hubSlot);
     // no celular a logo sairia da tela antes de se desfazer: ela sobe mais devagar que o texto
-    if (stacked()) a.y -= window.scrollY * unit * 0.55;
+    if (stacked()) a.y -= window.scrollY * unit * 0.4;
     const fs = (W / 2) * unit;
     const field = { x: 0, y: 0.42 * fs - 0.36 * viewH, s: fs }; // onda no terço de baixo da tela
     const toField = smooth(0.25, 1, stage), toHub = smooth(1, 2, stage);
     actor.position.set(
       mix(mix(a.x, field.x, toField), b.x, toHub),
       mix(mix(a.y, field.y, toField), b.y, toHub), 0);
-    actor.scale.setScalar(mix(mix(a.s * 0.86, field.s, toField), b.s * 0.92, toHub));
+    actor.scale.setScalar(mix(mix(a.half * (stacked() ? 0.96 : 1.04), field.s, toField), b.s * 0.92, toHub));
 
     const isField = toField * (1 - toHub);
-    actor.rotation.y = (Math.sin(time * 0.45) * 0.3 - 0.12 + mouse.x * 0.4 + spin.yaw) * (1 - isField);
+    actor.rotation.y = (Math.sin(time * 0.45) * mix(0.2, 0.3, toHub) - 0.12 + mouse.x * mix(0.25, 0.4, toHub) + spin.yaw) * (1 - isField);
     actor.rotation.x = (0.1 + Math.sin(time * 0.33) * 0.05 + mouse.y * 0.22 + spin.pitch) * (1 - isField) + isField * 0.12;
 
-    const formed = smooth(0.25, 1, intro);
-    const open = smooth(0.05, 0.8, burst); // toque na logo: ela se abre em partículas e se refaz
-    dissolve.value = Math.max(1 - formed, smooth(0.06, 0.5, stage), open * 0.62);
     scene.environmentRotation.y = Math.sin(time * 0.25) * 0.5 + mouse.x * 0.6;
-    logo.visible = dissolve.value < 0.995;
-    const orb = (1 - smooth(0, 0.3, stage)) * smooth(0.5, 1, intro);
-    orbit.visible = orb > 0.01;
-    ringMat.opacity = orb;
-    orbit.scale.setScalar(0.85 + 0.15 * orb);
-    dot.scale.setScalar(orb);
-    dot.position.set(Math.cos(time * 0.6) * 1.3, Math.sin(time * 0.6) * 1.3, 0);
+    if (stage < 0.6) toLogo();
+    logo.update(dt, smooth(0.06, 0.5, stage), push, local.x, local.y);
 
     U.uTime.value = time;
     U.uStage.value = stage < 1 ? clamp((stage - 0.2) / 0.8) : Math.min(stage, clouds.length - 1);
-    const introDust = smooth(0, 0.3, intro) * (1 - smooth(0.6, 1, intro));
-    U.uAlpha.value = Math.max(introDust, smooth(0.04, 0.3, stage), open) * mix(1, 0.62, isField)
+    U.uAlpha.value = smooth(0.04, 0.3, stage) * mix(1, 0.62, isField)
       * (stacked() ? 1 - 0.6 * smooth(0.45, 0.65, stage) * (1 - smooth(0.9, 1, stage)) : 1); // não disputa com o título
     points.visible = U.uAlpha.value > 0.01;
     U.uPush.value = push;
@@ -335,6 +294,7 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
   io.observe(canvas); ro.observe(canvas);
   document.addEventListener('visibilitychange', toggle);
   window.addEventListener('pointermove', onMove, { passive: true });
+  window.addEventListener('click', onClick);
   window.addEventListener('touchstart', onTouchStart, { passive: true });
   window.addEventListener('touchmove', onTouchMove, { passive: true });
   window.addEventListener('touchend', onTouchEnd);
@@ -345,11 +305,13 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
     io.disconnect(); ro.disconnect();
     document.removeEventListener('visibilitychange', toggle);
     window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('click', onClick);
     window.removeEventListener('touchstart', onTouchStart);
     window.removeEventListener('touchmove', onTouchMove);
     window.removeEventListener('touchend', onTouchEnd);
     window.removeEventListener('touchcancel', onTouchEnd);
-    [wGeo, twoGeo, ring.geometry, dot.geometry, pGeo, wMat, twoMat, ringMat, dotMat, pMat, env].forEach((x) => x.dispose());
+    logo.dispose();
+    [pGeo, pMat, env].forEach((x) => x.dispose());
     renderer.dispose();
   };
 }

@@ -3,7 +3,7 @@ import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeom
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { NOISE, damp, displace, ease, studio, type Model } from './kit';
-import { letters, mosaic, tagline } from './wdois-paths';
+import { letters, mosaic, tagline } from '@/lib/wdois-paths';
 
 type Make = (renderer: THREE.WebGLRenderer) => Model;
 const K = 3 / 1485, CX = 780, CY = 408; // a logo tem 3 unidades de largura

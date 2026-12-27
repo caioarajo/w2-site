@@ -51,10 +51,6 @@ const tubeOf = (pts: THREE.Vector3[], r: number) =>
   new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, r, 8);
 const v3 = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
 
-export function logoCloud(w: THREE.BufferGeometry, two: THREE.BufferGeometry, count: number) {
-  return sample([{ geo: w.clone(), color: CREAM, share: 1 }, { geo: two.clone(), color: COBALT, share: 1 }], count, 0);
-}
-
 /** Manifesto: superfície ampla; a ondulação é feita no shader. */
 export function fieldCloud(count: number): Cloud {
   const out = new Float32Array(count * 4);

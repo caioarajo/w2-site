@@ -54,7 +54,7 @@ _arquivo/               versões anteriores (protótipo HTML e tema WordPress)
 O passo a passo completo de GitHub, Vercel e Supabase está em **[DEPLOY.md](DEPLOY.md)**.
 
 - Branch `main` → site no ar (https://w2-site-eight.vercel.app). Cada push publica automaticamente.
-- Logo e arquivos da marca → `public/brand/` (gerados por `npm run logo`).
+- Logo oficial WDOIS → `lib/wdois-paths.ts`; os arquivos em `public/brand/wdois-*` e os ícones saem de `npm run logo`.
 - Contatos do formulário → tabela `leads` no Supabase (SQL em `supabase/migrations/`) e, se configurado, e-mail pelo Resend.
 
 ## Próximos passos sugeridos

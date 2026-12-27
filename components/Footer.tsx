@@ -7,7 +7,7 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="site-footer__brand">
-        <Logo weight={300} withTagline className="site-footer__logo" />
+        <Logo withTagline className="site-footer__logo" />
       </div>
 
       <div className="site-footer__grid wrap">

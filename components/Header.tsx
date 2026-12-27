@@ -36,7 +36,7 @@ export default function Header() {
   return (
     <header className={cls}>
       <Link href="/" className="brand" aria-label={`${site.name} — início`} onClick={close}>
-        <Logo withTagline title={null} className="brand__logo" />
+        <Logo title={null} className="brand__logo" />
       </Link>
 
       <nav className={`site-nav${open ? ' is-open' : ''}`} id="site-nav" aria-label="Principal">
