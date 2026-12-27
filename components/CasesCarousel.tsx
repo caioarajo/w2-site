@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Case } from '@/lib/content';
@@ -40,7 +41,7 @@ export default function CasesCarousel({ cases }: { cases: Case[] }) {
       <header className="work__head wrap">
         <div>
           <p className="kicker">Trabalhos</p>
-          <h2 className="h2">Cases que falam<br />por nós.</h2>
+          <h2 className="h2">Cases que falam por nós.</h2>
         </div>
         <div className="work__nav">
           <button type="button" className="round" onClick={() => go(-1)} disabled={edges.start} aria-label="Case anterior">←</button>
@@ -52,12 +53,12 @@ export default function CasesCarousel({ cases }: { cases: Case[] }) {
         {cases.map((c) => (
           <Link href={`/trabalhos/${c.slug}`} className="case" key={c.slug} data-cursor="Ver" style={{ '--case': c.color } as CSSProperties}>
             <div className="case__media">
-              <span className="case__mono" aria-hidden="true">{c.client}</span>
-              <span className="case__cat">{c.category}</span>
+              <Image src={`/cases/${c.slug}.webp`} alt="" width={960} height={1200} sizes="(max-width: 1100px) 220px, 20vw" />
             </div>
             <div className="case__body">
               <h3>{c.title}</h3>
-              <p>{c.client} — {c.result}</p>
+              <p>{c.client}, {c.category}</p>
+              <p>{c.result}</p>
             </div>
           </Link>
         ))}

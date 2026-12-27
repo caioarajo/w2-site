@@ -10,6 +10,7 @@ Como o projeto está organizado:
 
 - Repositório: https://github.com/caioarajo/w2-site
 - Site: https://w2-site-eight.vercel.app
+- Site de teste: https://w2.lpcerimonial.com.br (branch `teste`, com selo de homologação e fora do Google)
 
 Fluxo do dia a dia: **altera → confere em `npm run dev` (http://localhost:3000) → commit → push na `main` → no ar.**
 

@@ -1,5 +1,6 @@
 import { cases, clients, hubs, numbers, plans, steps } from '@/lib/content';
 import Reveal from '@/components/Reveal';
+import Stage from '@/components/stage/Stage';
 import LogoMark from '@/components/LogoMark';
 import Manifesto from '@/components/Manifesto';
 import HubsScroller from '@/components/HubsScroller';
@@ -13,6 +14,7 @@ const tapeWords = ['Estratégia', 'Branding', 'Mídia', 'Performance', 'Conteúd
 export default function Home() {
   return (
     <>
+      <Stage>
       {/* HERO */}
       <section className="hero">
         <div className="hero__grid wrap">
@@ -41,7 +43,7 @@ export default function Home() {
       <div className="tape" aria-hidden="true">
         <div className="tape__row">
           {[0, 1].map((k) => tapeWords.map((w) => (
-            <span key={`${k}-${w}`}>{w}<i>✳</i></span>
+            <span key={`${k}-${w}`}>{w}</span>
           )))}
         </div>
       </div>
@@ -54,6 +56,7 @@ export default function Home() {
 
       {/* SERVIÇOS */}
       <HubsScroller hubs={hubs} />
+      </Stage>
 
       {/* TRABALHOS */}
       <CasesCarousel cases={cases} />

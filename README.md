@@ -24,6 +24,7 @@ app/
   privacidade/          política de privacidade (LGPD — revisar com jurídico)
   sitemap.ts, robots.ts, icon.svg, not-found.tsx
   globals.css           design system completo
+components/stage/       palco 3D da home (Three.js): scene.ts (cena), shapes.ts (símbolo de cada hub)
 components/             Header, HubsScroller, CasesCarousel, Manifesto, MethodSteps,
                         ContactForm, CookieConsent, Cursor, Counter, Reveal, LogoMark...
 lib/content.ts          TODO o conteúdo do site (serviços, cases, planos, contatos)
@@ -40,7 +41,9 @@ _arquivo/               versões anteriores (protótipo HTML e tema WordPress)
 | UI | React 19 + TypeScript |
 | Estilo | CSS puro com variáveis (sem Tailwind, como a referência) |
 | Fontes | `next/font` (Unbounded + Manrope), auto-hospedadas e sem layout shift |
-| Animações | Nativas: IntersectionObserver, `requestAnimationFrame` e CSS. **Zero bibliotecas de animação.** |
+| Animações | Nativas: IntersectionObserver, `requestAnimationFrame` e CSS. |
+| 3D | Three.js, baixado só no navegador e só na home. Sem WebGL ou com "reduzir movimento", mostra a marca em SVG. |
+| Capas dos cases | Renderizadas em 3D por `scripts/case-art.html` e salvas em `public/cases/` (`slug.webp` e `slug-capa.webp`). |
 | Formulário | Server Action com validação, honeypot anti-spam e aceite LGPD. Envia e-mail pela API do Resend. |
 | Analytics | Google Analytics 4, carregado **só após o consentimento** de cookies |
 | SEO | Metadata API, Open Graph, sitemap.xml, robots.txt, Schema.org `ProfessionalService` |

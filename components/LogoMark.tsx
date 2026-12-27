@@ -11,7 +11,7 @@ const ty = 200 - (logo300.height * scale) / 2;
 
 export default function LogoMark() {
   return (
-    <div className="mark" aria-hidden="true">
+    <div className="mark" data-slot="hero" aria-hidden="true">
       <svg className="mark__w" viewBox="0 0 400 400">
         <circle className="mark__ring" cx="200" cy="200" r="186" pathLength={1} />
         <g transform={`translate(${tx} ${ty}) scale(${scale})`}>

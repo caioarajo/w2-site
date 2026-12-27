@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { CSSProperties } from 'react';
@@ -38,7 +39,7 @@ export default async function CasePage({ params }: Params) {
       </header>
 
       <div className="case-page__cover wrap" aria-hidden="true">
-        <div><span>{c.client}</span></div>
+        <div><Image src={`/cases/${c.slug}-capa.webp`} alt="" width={1920} height={960} sizes="100vw" preload /></div>
       </div>
 
       <section className="case-page__body wrap">
