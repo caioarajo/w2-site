@@ -110,7 +110,17 @@ p { margin: 0 0 1em; }
 /* ---------- Logo oficial (components/Logo.tsx) ---------- */
 .logo { display: inline-flex; align-items: center; gap: .55em; color: inherit; line-height: 1; }
 .logo__symbol { display: block; height: 1em; width: auto; }
-.brand__logo { font-size: 36px; }
+.brand { clip-path: inset(-14px); transition: clip-path .5s var(--ease); }
+.brand__logo { font-size: 36px; transform-origin: 0 50%; transition: transform .8s var(--ease); }
+.brand__logo path { transition: transform .8s var(--ease), opacity .45s; }
+.brand__logo .logo__o { transition-delay: .05s; }
+.brand__logo .logo__i { transition-delay: .1s; }
+.brand__logo .logo__s { transition-delay: .15s; }
+/* só o mosaico, encostado na margem; as letras ficam recolhidas atrás dele */
+.brand--compact .brand__logo { transform: translateX(-28.6%) scale(1.25); }
+.brand--compact .brand__logo path { opacity: 0; transform: translateX(-260px); transition-delay: 0s; }
+.brand--compact .brand__logo .logo__w { transform: translateX(260px); }
+.brand--compact { clip-path: inset(-14px calc(75% - 14px) -14px -14px); }
 .site-nav .menu { display: flex; gap: 6px; list-style: none; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: rgba(19, 19, 27, .6); backdrop-filter: blur(10px); }
 .site-nav .menu a { display: block; padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; transition: background .3s, color .3s; }
 .site-nav .menu a:hover { background: var(--fg); color: var(--bg); }
