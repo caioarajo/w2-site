@@ -10,7 +10,6 @@ export const siteEnv: 'production' | 'homolog' | 'development' =
   raw === 'production' ? 'production' : raw === 'preview' || raw === 'homolog' ? 'homolog' : 'development';
 
 export const isProduction = siteEnv === 'production';
-export const isHomolog = siteEnv === 'homolog';
 
 /**
  * Só libera o Google quando é produção E o domínio oficial foi configurado (NEXT_PUBLIC_SITE_URL).

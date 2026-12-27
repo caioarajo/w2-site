@@ -462,9 +462,3 @@ p { margin: 0 0 1em; }
   .manifesto__text .w { opacity: 1; }
 }
 
-/* ---------- Selo de homologação (só aparece fora da produção) ---------- */
-.env-badge {
-  position: fixed; left: 50%; top: 0; z-index: 500; transform: translateX(-50%);
-  padding: 4px 14px; border-radius: 0 0 10px 10px; background: var(--tangerine); color: #111;
-  font-size: var(--fs-xs); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; pointer-events: none;
-}

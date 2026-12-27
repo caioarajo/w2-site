@@ -7,7 +7,7 @@ import Footer from '@/components/Footer';
 import WhatsAppFloat from '@/components/WhatsAppFloat';
 import CookieConsent from '@/components/CookieConsent';
 import Cursor from '@/components/Cursor';
-import { isHomolog, isIndexable, isProduction } from '@/lib/env';
+import { isIndexable, isProduction } from '@/lib/env';
 
 // Fontes dentro do projeto (app/fonts): o build não depende do Google Fonts.
 const display = localFont({
@@ -70,7 +70,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <WhatsAppFloat />
         <CookieConsent gaId={isProduction ? process.env.NEXT_PUBLIC_GA_ID : undefined} />
-        {isHomolog && <div className="env-badge" role="note">Homologação</div>}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

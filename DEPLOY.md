@@ -10,7 +10,7 @@ Como o projeto está organizado:
 
 - Repositório: https://github.com/caioarajo/w2-site
 - Site: https://w2-site-eight.vercel.app
-- Site de teste: https://w2.lpcerimonial.com.br (branch `teste`, com selo de homologação e fora do Google)
+- Site de teste: https://w2comunicacao-teste.vercel.app (branch `teste`, fora do Google)
 
 Fluxo do dia a dia: **altera → confere em `npm run dev` (http://localhost:3000) → commit → push na `main` → no ar.**
 
@@ -68,4 +68,4 @@ Depois cadastre `NEXT_PUBLIC_SITE_URL` (passo 3) e faça um **Redeploy**.
 |---|---|
 | Endereço provisório `w2-site-eight.vercel.app` | bloqueado (`noindex`), para não competir com o domínio oficial |
 | Produção com `NEXT_PUBLIC_SITE_URL` cadastrada | liberado, com sitemap |
-| Qualquer outra branch enviada ao GitHub (deploy de teste da Vercel) | bloqueado e com o selo laranja "Homologação" |
+| Qualquer outra branch enviada ao GitHub (deploy de teste da Vercel) | bloqueado |
