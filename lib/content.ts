@@ -9,8 +9,8 @@ export const site = {
   description:
     'Agência full-service de publicidade, marketing digital, branding, mídia e consultoria estratégica para empresas que querem crescer.',
   email: 'contato@w2comunicacao.com.br',
-  whatsapp: '5500000000000',
-  phone: '(00) 00000-0000',
+  whatsapp: '559295368634', // como aparece no WhatsApp (sem o nono dígito)
+  phone: '(92) 99536-8634',
   address: 'Rua Exemplo, 000 — Sua Cidade/UF',
   social: [
     { label: 'Instagram', href: '#' },
