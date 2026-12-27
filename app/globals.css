@@ -34,7 +34,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 90px; overflow-x: clip; }
+html { overscroll-behavior-x: none; scroll-behavior: smooth; scroll-padding-top: 90px; overflow-x: clip; }
 html.menu-lock { overflow: hidden; }
 body {
   margin: 0; background: var(--bg); color: var(--fg);
@@ -131,7 +131,8 @@ p { margin: 0 0 1em; }
 .burger[aria-expanded="true"] span:last-child { transform: translateY(-4px) rotate(-45deg); }
 
 /* ---------- Palco 3D (components/stage) ---------- */
-.stage { position: relative; }
+/* arrastar na horizontal gira o objeto 3D; na vertical, a página rola normalmente */
+.stage { position: relative; touch-action: pan-y pinch-zoom; }
 .stage__canvas { position: sticky; top: 0; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; pointer-events: none; }
 .stage__canvas canvas { display: block; width: 100%; height: 100%; }
 .stage__content { position: relative; }

@@ -114,7 +114,7 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
   pGeo.setAttribute('seed', new THREE.BufferAttribute(Float32Array.from({ length: COUNT }, Math.random), 1));
   const pick = clouds.map((_, i) => `if (i < ${i}.5) return t${i};`).join(' ');
   const U = {
-    uStage: { value: 0 }, uTime: { value: 0 }, uAlpha: { value: 0 }, uSize: { value: 1 }, uMouse: { value: new THREE.Vector3(9, 9, 0) },
+    uStage: { value: 0 }, uTime: { value: 0 }, uAlpha: { value: 0 }, uSize: { value: 1 }, uMouse: { value: new THREE.Vector3(9, 9, 0) }, uPush: { value: 0 }, uBurst: { value: 0 },
     uC0: { value: new THREE.Color(CREAM) }, uC1: { value: new THREE.Color(COBALT) }, uC2: { value: new THREE.Color(ORANGE) },
   };
   const pMat = new THREE.ShaderMaterial({
@@ -122,7 +122,7 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
     vertexShader: /* glsl */ `
       attribute vec4 ${clouds.map((_, i) => `t${i}`).join(', ')};
       attribute float seed;
-      uniform float uStage, uTime, uSize; uniform vec3 uMouse, uC0, uC1, uC2;
+      uniform float uStage, uTime, uSize, uPush, uBurst; uniform vec3 uMouse, uC0, uC1, uC2;
       varying vec3 vColor; varying float vFade;
       vec4 pickT(float i){ ${pick} return t${clouds.length - 1}; }
       vec3 tone(float c){ return c < .5 ? uC0 : c < 1.5 ? uC1 : uC2; }
@@ -142,7 +142,10 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
         p += .006 * vec3(sin(uTime + seed * 60.), cos(uTime * .9 + seed * 80.), 0.);
         vec4 w = modelMatrix * vec4(p, 1.);
         vec2 away = w.xy - uMouse.xy; float d = length(away);
-        w.xy += normalize(away + 1e-4) * .16 * smoothstep(.6, 0., d);
+        vec2 dir = normalize(away + 1e-4);
+        w.xy += dir * .16 * uPush * smoothstep(.6, 0., d);
+        // toque: onda que abre a forma a partir do dedo e volta
+        w.xyz += vec3(dir * (.35 + seed * .5), (seed - .5) * 1.2) * uBurst * smoothstep(1.7, 0., d);
         vec4 mv = viewMatrix * w;
         gl_Position = projectionMatrix * mv;
         gl_PointSize = uSize * (.65 + seed * .8) * (${CAM_Z}. / -mv.z);
@@ -191,11 +194,15 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
     };
   };
 
+  /** Layout de uma coluna (mesmo corte do CSS): a logo fica acima do texto. */
+  const stacked = () => W <= 960;
+
   const targetStage = () => {
     const vh = window.innerHeight, r = hubsEl.getBoundingClientRect();
+    const [from, to] = stacked() ? [0, 0.5] : [0.12, 0.95];
     if (r.top > 0) {
       const enter = smooth(vh * 0.75, vh * 0.05, r.top);
-      return enter > 0 ? 1 + enter : smooth(vh * 0.12, vh * 0.95, window.scrollY);
+      return enter > 0 ? 1 + enter : smooth(vh * from, vh * to, window.scrollY);
     }
     const n = hubClouds.length;
     const q = clamp(-r.top / Math.max(1, r.height - vh)) * n - 0.5;
@@ -205,12 +212,55 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
   };
 
   /* ---- Ciclo ---- */
-  const mouse = { x: 0, y: 0, tx: 0, ty: 0, on: false };
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  let push = 0, pushTo = 0, burst = 0;
+  const aim = (clientX: number, clientY: number) => {
+    const c = canvas.getBoundingClientRect();
+    mouse.tx = ((clientX - c.left) / W) * 2 - 1;
+    mouse.ty = ((clientY - c.top) / H) * 2 - 1;
+  };
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
-    mouse.on = true;
-    mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
-    mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
+    aim(e.clientX, e.clientY);
+    pushTo = 1;
+  };
+
+  // Toque: arrastar gira o objeto (com inércia); tocar nele abre a forma. Os eventos são
+  // passivos e continuam chegando durante a rolagem, que nunca é bloqueada.
+  const spin = { yaw: 0, pitch: 0, vx: 0, vy: 0 };
+  const touch = { on: false, x: 0, y: 0, x0: 0, y0: 0, t0: 0, tappable: false };
+  const onTouchStart = (e: TouchEvent) => {
+    if (!onScreen || e.touches.length > 1) return;
+    const t = e.touches[0];
+    aim(t.clientX, t.clientY);
+    mouse.x = mouse.tx; mouse.y = mouse.ty;
+    pushTo = 1;
+    Object.assign(touch, {
+      on: true, x: t.clientX, y: t.clientY, x0: t.clientX, y0: t.clientY, t0: performance.now(),
+      tappable: !(e.target as Element).closest('a, button, input, textarea, label, header'),
+    });
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    if (!touch.on) return;
+    const t = e.touches[0];
+    aim(t.clientX, t.clientY);
+    spin.vx = clamp((t.clientX - touch.x) * 0.55, -9, 9);
+    // na vertical a página rola: o objeto só inclina de leve
+    spin.vy = clamp((t.clientY - touch.y) * 0.08, -1.5, 1.5);
+    touch.x = t.clientX; touch.y = t.clientY;
+  };
+  const onTouchEnd = () => {
+    if (!touch.on) return;
+    touch.on = false;
+    pushTo = 0;
+    const still = Math.hypot(touch.x - touch.x0, touch.y - touch.y0) < 12 && performance.now() - touch.t0 < 450;
+    if (!still || !touch.tappable) return;
+    const c = canvas.getBoundingClientRect();
+    const dx = (touch.x - c.left - W / 2) * unit - actor.position.x;
+    const dy = -(touch.y - c.top - H / 2) * unit - actor.position.y;
+    if (Math.hypot(dx, dy) > actor.scale.x * 1.35) return;
+    burst = 1;
+    spin.vx += dx >= 0 ? 7 : -7;
   };
   let raf = 0, last = 0, time = 0, intro = 0, stage = targetStage(), onScreen = true, slow = 0, ready = false;
 
@@ -228,7 +278,16 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
     mouse.x += (mouse.tx - mouse.x) * (1 - Math.exp(-dt * 4));
     mouse.y += (mouse.ty - mouse.y) * (1 - Math.exp(-dt * 4));
 
+    push += (pushTo - push) * (1 - Math.exp(-dt * 5));
+    burst *= Math.exp(-dt * 2.6);
+    // gira com inércia e volta devagar para a posição de leitura
+    spin.yaw += spin.vx * dt; spin.pitch += spin.vy * dt;
+    const drag = Math.exp(-dt * 3.2), home = touch.on ? 1 : Math.exp(-dt * 1.4);
+    spin.vx *= drag; spin.vy *= drag; spin.yaw *= home; spin.pitch = clamp(spin.pitch * home, -0.6, 0.6);
+
     const a = place(heroSlot), b = place(hubSlot);
+    // no celular a logo sairia da tela antes de se desfazer: ela sobe mais devagar que o texto
+    if (stacked()) a.y -= window.scrollY * unit * 0.55;
     const fs = (W / 2) * unit;
     const field = { x: 0, y: 0.42 * fs - 0.36 * viewH, s: fs }; // onda no terço de baixo da tela
     const toField = smooth(0.25, 1, stage), toHub = smooth(1, 2, stage);
@@ -238,11 +297,12 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
     actor.scale.setScalar(mix(mix(a.s * 0.86, field.s, toField), b.s * 0.92, toHub));
 
     const isField = toField * (1 - toHub);
-    actor.rotation.y = (Math.sin(time * 0.45) * 0.3 - 0.12 + mouse.x * 0.4) * (1 - isField);
-    actor.rotation.x = (0.1 + Math.sin(time * 0.33) * 0.05 + mouse.y * 0.22) * (1 - isField) + isField * 0.12;
+    actor.rotation.y = (Math.sin(time * 0.45) * 0.3 - 0.12 + mouse.x * 0.4 + spin.yaw) * (1 - isField);
+    actor.rotation.x = (0.1 + Math.sin(time * 0.33) * 0.05 + mouse.y * 0.22 + spin.pitch) * (1 - isField) + isField * 0.12;
 
     const formed = smooth(0.25, 1, intro);
-    dissolve.value = Math.max(1 - formed, smooth(0.06, 0.5, stage));
+    const open = smooth(0.05, 0.8, burst); // toque na logo: ela se abre em partículas e se refaz
+    dissolve.value = Math.max(1 - formed, smooth(0.06, 0.5, stage), open * 0.62);
     scene.environmentRotation.y = Math.sin(time * 0.25) * 0.5 + mouse.x * 0.6;
     logo.visible = dissolve.value < 0.995;
     const orb = (1 - smooth(0, 0.3, stage)) * smooth(0.5, 1, intro);
@@ -255,9 +315,12 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
     U.uTime.value = time;
     U.uStage.value = stage < 1 ? clamp((stage - 0.2) / 0.8) : Math.min(stage, clouds.length - 1);
     const introDust = smooth(0, 0.3, intro) * (1 - smooth(0.6, 1, intro));
-    U.uAlpha.value = Math.max(introDust, smooth(0.04, 0.3, stage)) * mix(1, 0.62, isField);
+    U.uAlpha.value = Math.max(introDust, smooth(0.04, 0.3, stage), open) * mix(1, 0.62, isField)
+      * (stacked() ? 1 - 0.6 * smooth(0.45, 0.65, stage) * (1 - smooth(0.9, 1, stage)) : 1); // não disputa com o título
     points.visible = U.uAlpha.value > 0.01;
-    if (mouse.on) U.uMouse.value.set(mouse.x * W * unit / 2, -mouse.y * viewH / 2, 0);
+    U.uPush.value = push;
+    U.uBurst.value = burst * (1 - isField * 0.5);
+    U.uMouse.value.set(mouse.x * W * unit / 2, -mouse.y * viewH / 2, 0);
 
     renderer.render(scene, camera);
     if (!ready) { ready = true; onReady(); }
@@ -273,12 +336,20 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement, onRead
   io.observe(canvas); ro.observe(canvas);
   document.addEventListener('visibilitychange', toggle);
   window.addEventListener('pointermove', onMove, { passive: true });
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchmove', onTouchMove, { passive: true });
+  window.addEventListener('touchend', onTouchEnd);
+  window.addEventListener('touchcancel', onTouchEnd);
 
   return () => {
     cancelAnimationFrame(raf);
     io.disconnect(); ro.disconnect();
     document.removeEventListener('visibilitychange', toggle);
     window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('touchstart', onTouchStart);
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('touchend', onTouchEnd);
+    window.removeEventListener('touchcancel', onTouchEnd);
     [wGeo, twoGeo, ring.geometry, dot.geometry, pGeo, wMat, twoMat, ringMat, dotMat, pMat, env].forEach((x) => x.dispose());
     renderer.dispose();
   };
