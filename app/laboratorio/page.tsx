@@ -12,7 +12,7 @@ export default function Page() {
       home="/"
       hero={<>
         <p className="lab__title">Comunicação<br />que gera<br /><em>valor.</em></p>
-        <p>A W2 junta o pensamento estratégico das grandes agências com a proximidade de quem conhece o seu negócio pelo nome. Da marca ao resultado.</p>
+        <p>A W2 une o pensamento estratégico das grandes agências com a proximidade de quem conhece o seu negócio pelo nome. Da marca ao resultado.</p>
       </>}
     />
   );

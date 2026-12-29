@@ -26,7 +26,7 @@ export default function Home() {
               <span className="line"><span><em>valor</em><b className="dot">.</b></span></span>
             </h1>
             <Reveal as="p" className="hero__lead" delay={300}>
-              A W2 junta o pensamento estratégico das grandes agências com a proximidade de quem conhece o seu
+              A W2 une o pensamento estratégico das grandes agências com a proximidade de quem conhece o seu
               negócio pelo nome. Da marca ao resultado.
             </Reveal>
             <Reveal className="hero__cta" delay={450}>
