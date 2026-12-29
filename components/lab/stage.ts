@@ -5,25 +5,21 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { damp, type Model } from './kit';
-import { makers as w2 } from './models';
-import { wdois } from './wdois';
-
-const makers = [...wdois, ...w2];
 
 /** Raios de luz: desfoque radial a partir da fonte, em espaço de tela. */
 const Rays = {
-  uniforms: { tDiffuse: { value: null }, light: { value: new THREE.Vector2(0.5, 0.5) } },
+  uniforms: { tDiffuse: { value: null }, light: { value: new THREE.Vector2(0.5, 0.5) }, gain: { value: 1 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 light; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 light; uniform float gain; varying vec2 vUv;
     void main(){
       vec4 base = texture2D(tDiffuse, vUv); const int N = 44; vec2 stepv = (vUv - light) * .92 / float(N);
       vec2 q = vUv - stepv * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5); float w = 1.; vec3 s = vec3(0.);
       for (int i = 0; i < N; i++) { q -= stepv; s += min(texture2D(tDiffuse, q).rgb, vec3(1.4)) * w; w *= .962; }
-      gl_FragColor = vec4(base.rgb + s * .021, 1.);
+      gl_FragColor = vec4(base.rgb + s * .021 * gain, 1.);
     }`,
 };
 
-export function createLab(holder: HTMLElement) {
+export function createLab(holder: HTMLElement, makers: ((renderer: THREE.WebGLRenderer) => Model)[]) {
   const canvas = document.createElement('canvas');
   holder.appendChild(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
@@ -64,7 +60,7 @@ export function createLab(holder: HTMLElement) {
     scene.background = new THREE.Color(model.background);
     renderer.toneMapping = model.toneMapping ?? THREE.ACESFilmicToneMapping;
     bloom.enabled = !!model.bloom; if (model.bloom) [bloom.strength, bloom.radius, bloom.threshold] = model.bloom;
-    rays.enabled = !!model.rays;
+    rays.enabled = !!model.rays; rays.uniforms.gain.value = model.rayGain ?? 1;
     drag.yaw = drag.pitch = drag.vx = drag.vy = 0; hover = hoverTo = 0; slow = 0;
   };
 

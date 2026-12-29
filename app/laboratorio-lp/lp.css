@@ -1,0 +1,9 @@
+/* Identidade da LP sobre a página de estudos */
+.lp-lab { font-family: var(--lp-body), sans-serif; }
+.lp-lab .lab { --ink: #faf6ef; background: #182c52; }
+.lp-lab .lab--light { --ink: #182c52; background: #f1e7da; }
+.lp-lab :is(button, a, p) { font-family: inherit; }
+.lp-lab .lab__info h2 { font-family: var(--lp-display), serif; font-style: italic; font-weight: 500; letter-spacing: 0; }
+.lp-lab .lab__title { font-family: var(--lp-display), serif; font-style: italic; font-weight: 500; font-size: clamp(32px, 4.4vw, 72px); line-height: 1.1; letter-spacing: 0; }
+.lp-lab .lab__title em { font-style: italic; color: #e7b878; }
+.lp-lab .lab--light .lab__title em { color: #96682a; }

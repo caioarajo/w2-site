@@ -14,6 +14,7 @@ export type Model = {
   toneMapping?: THREE.ToneMapping;
   bloom?: [strength: number, radius: number, threshold: number];
   rays?: THREE.Vector3;
+  rayGain?: number;
   /** Fração do giro ao arrastar (cenários com parede giram menos). */
   turn?: number;
   /** Largura mínima visível: sozinha e ao lado do texto. */
