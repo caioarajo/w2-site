@@ -3,7 +3,7 @@ import { siteUrl } from './env';
 // Conteúdo do site. Edite aqui; no futuro pode vir de um CMS headless (Sanity, Payload).
 
 export const site = {
-  name: 'W2 Comunicação e Consultoria',
+  name: 'WDois Comunicação e Consultoria',
   short: 'W2',
   url: siteUrl, // ver lib/env.ts
   description:

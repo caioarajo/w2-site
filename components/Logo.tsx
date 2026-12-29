@@ -11,7 +11,7 @@ type Props = {
 };
 
 /** Logo oficial WDOIS. As letras usam a cor do texto; o mosaico tem cores fixas. */
-export default function Logo({ withTagline = false, rule = true, className = '', title = 'W2 Comunicação e Consultoria' }: Props) {
+export default function Logo({ withTagline = false, rule = true, className = '', title = 'WDois Comunicação e Consultoria' }: Props) {
   return (
     <span className={`logo ${className}`}>
       <svg
