@@ -11,7 +11,7 @@ export const site = {
   email: 'contato@wdoiscomunicacao.com.br',
   whatsapp: '559295368634', // como aparece no WhatsApp (sem o nono dígito)
   phone: '(92) 99536-8634',
-  address: 'Rua Exemplo, 000 — Sua Cidade/UF',
+  address: 'Rua Itália, 361 - Flores - Manaus/AM',
   social: [
     { label: 'Instagram', href: '#' },
     { label: 'LinkedIn', href: '#' },
