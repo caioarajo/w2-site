@@ -345,7 +345,7 @@ p { margin: 0 0 1em; }
 /* ---------- Footer ---------- */
 .site-footer { padding-top: var(--section-y); background: var(--bg); overflow: hidden; }
 .site-footer__brand { margin: 0 0 56px; padding-inline: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter))); }
-.site-footer__logo { width: min(100%, 860px); }
+.site-footer__logo { width: min(80%, 340px); }
 .site-footer__logo .logo__symbol { width: 100%; height: auto; }
 .site-footer__grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
 .site-footer__title { font-size: var(--fs-xl); }
