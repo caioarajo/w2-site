@@ -26,7 +26,7 @@ export default function Home() {
               <span className="line"><span><em>valor</em><b className="dot">.</b></span></span>
             </h1>
             <Reveal as="p" className="hero__lead" delay={300}>
-              A W2 une o pensamento estratégico das grandes agências com a proximidade de quem conhece o seu
+              A WDois une o pensamento estratégico das grandes agências com a proximidade de quem conhece o seu
               negócio pelo nome. Da marca ao resultado.
             </Reveal>
             <Reveal className="hero__cta" delay={450}>
@@ -51,7 +51,7 @@ export default function Home() {
       {/* MANIFESTO */}
       <section className="manifesto wrap" id="manifesto">
         <p className="kicker">Manifesto</p>
-        <Manifesto text="Acreditamos que toda empresa merece estratégia de gente grande. Que criatividade sem resultado é só enfeite, e resultado sem marca não dura. Por isso a W2 é pequena por escolha: para que quem pensa a sua estratégia seja quem senta com você. Sem camadas. Sem enrolação. Com dados na mesa e ideias que movem negócios." />
+        <Manifesto text="Acreditamos que toda empresa merece estratégia de gente grande. Que criatividade sem resultado é só enfeite, e resultado sem marca não dura. Por isso a WDois é pequena por escolha: para que quem pensa a sua estratégia seja quem senta com você. Sem camadas. Sem enrolação. Com dados na mesa e ideias que movem negócios." />
       </section>
 
       {/* SERVIÇOS */}
@@ -75,7 +75,7 @@ export default function Home() {
       <section className="method wrap" id="metodo">
         <div className="method__aside">
           <p className="kicker">Como trabalhamos</p>
-          <h2 className="h2">Método W2</h2>
+          <h2 className="h2">Método WDois</h2>
           <p className="muted">Cinco etapas, um objetivo: transformar comunicação em resultado de negócio.</p>
         </div>
         <MethodSteps steps={steps} />
@@ -105,7 +105,7 @@ export default function Home() {
 
       {/* CLIENTES */}
       <section className="clients wrap">
-        <p className="kicker">Quem confia na W2</p>
+        <p className="kicker">Quem confia na WDois</p>
         <ul className="clients__grid">
           {clients.map((c, i) => <Reveal as="li" key={c} delay={i * 50}>{c}</Reveal>)}
         </ul>

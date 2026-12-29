@@ -4,11 +4,11 @@ import { siteUrl } from './env';
 
 export const site = {
   name: 'WDois Comunicação e Consultoria',
-  short: 'W2',
+  short: 'WDois',
   url: siteUrl, // ver lib/env.ts
   description:
     'Agência full-service de publicidade, marketing digital, branding, mídia e consultoria estratégica para empresas que querem crescer.',
-  email: 'contato@w2comunicacao.com.br',
+  email: 'contato@wdoiscomunicacao.com.br',
   whatsapp: '559295368634', // como aparece no WhatsApp (sem o nono dígito)
   phone: '(92) 99536-8634',
   address: 'Rua Exemplo, 000 — Sua Cidade/UF',
@@ -20,7 +20,7 @@ export const site = {
   ],
 };
 
-export const whatsappUrl = (msg = 'Olá, W2! Quero conversar sobre um projeto.') =>
+export const whatsappUrl = (msg = 'Olá, WDois! Quero conversar sobre um projeto.') =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(msg)}`;
 
 export const nav = [
@@ -83,7 +83,7 @@ export const steps = [
 export const plans = [
   { name: 'Start', desc: 'Para começar a se posicionar no digital.', items: ['Gestão de 2 redes sociais', '12 posts + 4 reels por mês', 'Tráfego pago em 1 plataforma', 'Relatório mensal'] },
   { name: 'Growth', desc: 'Marketing completo para acelerar vendas.', featured: true, items: ['Planejamento trimestral', '3 redes + produção de vídeo', 'Tráfego pago multicanal', 'Landing pages e automação', 'Dashboard em tempo real'] },
-  { name: 'Full Agency', desc: 'A W2 como o seu departamento de marketing.', items: ['Tudo do Growth', 'Campanhas 360° e mídia off', 'Assessoria de imprensa', 'Consultoria de marketing e vendas', 'Atendimento dedicado'] },
+  { name: 'Full Agency', desc: 'A WDois como o seu departamento de marketing.', items: ['Tudo do Growth', 'Campanhas 360° e mídia off', 'Assessoria de imprensa', 'Consultoria de marketing e vendas', 'Atendimento dedicado'] },
 ];
 
 export const numbers = [

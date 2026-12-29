@@ -58,7 +58,7 @@ export default function Header() {
       </nav>
 
       <div className="site-header__actions">
-        <Link href="/#contato" className="pill pill--accent" data-cursor="Vamos?">Fale com a W2</Link>
+        <Link href="/#contato" className="pill pill--accent" data-cursor="Vamos?">Fale com a WDois</Link>
         <button
           className="burger"
           type="button"

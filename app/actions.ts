@@ -42,10 +42,10 @@ async function sendEmail(lead: Lead): Promise<boolean | null> {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: process.env.CONTACT_FROM ?? 'Site W2 <onboarding@resend.dev>',
-        to: [process.env.CONTACT_TO ?? 'contato@w2comunicacao.com.br'],
+        from: process.env.CONTACT_FROM ?? 'Site WDois <onboarding@resend.dev>',
+        to: [process.env.CONTACT_TO ?? 'contato@wdoiscomunicacao.com.br'],
         reply_to: lead.email,
-        subject: `${prefix}[Site W2] Novo contato: ${lead.nome}`,
+        subject: `${prefix}[Site WDois] Novo contato: ${lead.nome}`,
         text: Object.entries(lead).map(([k, v]) => `${k}: ${v}`).join('\n'),
       }),
     });
