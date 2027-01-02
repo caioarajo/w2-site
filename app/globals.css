@@ -178,7 +178,7 @@ p { margin: 0 0 1em; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* ---------- Manifesto ---------- */
-.manifesto { min-height: 130vh; padding-top: var(--section-y); }
+.manifesto { padding-block: var(--section-y) clamp(16px, 3vw, 48px); }
 .manifesto__text { font-family: var(--display); font-weight: 400; font-size: var(--fs-statement); line-height: 1.32; letter-spacing: -.035em; max-width: 1080px; }
 .manifesto__text .w { opacity: .2; transition: opacity .25s; }
 .manifesto__text .w.on { opacity: 1; }

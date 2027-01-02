@@ -154,7 +154,8 @@ export function createScene(canvas: HTMLCanvasElement, root: HTMLElement): () =>
     const [from, to] = stacked() ? [0, 0.42] : [0.12, 0.95];
     if (r.top > 0) {
       const enter = smooth(vh * 0.75, vh * 0.05, r.top);
-      return enter > 0 ? 1 + enter : smooth(vh * from, vh * to, window.scrollY);
+      // somadas: em telas altas os hubs começam a entrar antes de a logo terminar de se desfazer
+      return smooth(vh * from, vh * to, window.scrollY) + enter;
     }
     const n = hubClouds.length;
     const q = clamp(-r.top / Math.max(1, r.height - vh)) * n - 0.5;
